@@ -1,0 +1,29 @@
+#!/bin/bash
+defname=$1
+
+# echo
+# echo Finding dataset with defname: 
+# echo $defname
+# echo
+
+# samweb list-files "defname:data_bnb_mcc9.1_wcp_port_v08_00_00_28_reco1.5_C1_5e19_reco1.5 AND event_count>19"
+# filelist=$(samweb list-files "defname:$defname AND event_count>18 AND event_count<20")
+filelist=$(samweb list-files "defname:$defname")
+for filename in $filelist;do
+
+  #url=$(samweb get-file-access-url $filename --schema=root)
+  #path="${url//root:\/\/fndca1.fnal.gov:1094\/pnfs\/fnal.gov\/usr//pnfs}"
+  # Run the locate-file command and store the result in the url variable
+  url=$(samweb locate-file $filename)
+  
+  # Remove the "enstore:" prefix from the url
+  path="${url#enstore:}"
+  
+  # Remove the trailing part in parentheses
+  path=$(echo $path | sed 's/(.*)//')
+
+  # Append the filename to the path
+  path="${path}/${filename}"
+
+  echo $path
+done
